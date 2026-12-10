@@ -1,888 +1,531 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Каталог товаров</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            --background-color: #ffffff; /* Светлый фон */
-            --text-color: #000000; /* Темный текст */
-            --card-background: #f9f9f9; /* Фон карточек */
-            --button-background: #007bff; /* Цвет кнопки */
-            --button-text-color: #ffffff; /* Цвет текста кнопки */
-            --header-text-color: #333333; /* Темный текст для заголовков */
-            --description-text-color: #555555; /* Темно-серый текст для описаний */
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каталог WellVet</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+/* Цвета — прежние цвета каталога */
+:root {
+  --bg: #f9f9f9;
+  --card: #ffffff;
+  --text: #000000;
+  --heading: #333333;
+  --muted: #555555;
+  --line: #ececec;
+  --accent: #007bff;
+  --accent-text: #0069d9;
+  --accent-soft: #e8f3ff;
+  --danger: #dc3545;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #ffffff;
+  --heading: #ffffff;
+  --muted: #cccccc;
+  --line: #333333;
+  --accent: #0056b3;
+  --accent-text: #66b0ff;
+  --accent-soft: #14283d;
+  --danger: #ff6b78;
+  --shadow: none;
+  color-scheme: dark;
+}
 
-        [data-theme="dark"] {
-            --background-color: #121212; /* Темный фон */
-            --text-color: #ffffff; /* Белый текст */
-            --card-background: #1e1e1e; /* Фон карточек */
-            --button-background: #0056b3; /* Цвет кнопки при наведении */
-            --header-text-color: #ffffff; /* Белый текст для заголовков */
-            --description-text-color: #cccccc; /* Светло-серый текст для описаний */
-        }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+body.is-locked { overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1080px, 100% - 32px); margin-inline: auto; }
 
-        body {
-            background-color: var(--background-color);
-            color: var(--text-color);
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 20px;
-            background-color: var(--card-background);
-            border-radius: 8px;
-        }
-        .card {
-            background-color: var(--card-background);
-            border: 1px solid #444;
-            border-radius: 8px;
-            overflow: hidden;
-            margin: 15px 0;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-        .card-header {
-            display: flex;
-            align-items: flex-start;
-            padding: 10px;
-        }
-        .product-image {
-            width: 120px;
-            height: auto;
-            margin-right: 15px;
-            border-radius: 5px;
-        }
-        .product-info h3 {
-            margin: 0;
-            font-size: 1.5rem;
-            color: var(--header-text-color); /* Цвет заголовков */
-        }
-        .product-info p {
-            margin-top: 5px;
-            color: var(--description-text-color); /* Цвет описаний */
-            font-size: 1rem;
-        }
-        .card-body {
-            padding: 10px;
-        }
-        .modifications {
-            display: flex;
-            flex-direction: column; /* Каждая строка идет одна за другой */
-            gap: 8px; /* Расстояние между строками */
-        }
+/* Заголовок и фильтр */
+.head { padding: 22px 0 10px; }
+.head h1 { margin: 0; font-size: 1.75rem; font-weight: 800; line-height: 1.15; letter-spacing: -.025em; color: var(--heading); }
+.head p { margin: 4px 0 0; color: var(--muted); }
+.filter { position: sticky; top: 0; z-index: 10; background: var(--bg); }
+.filter__row { display: flex; gap: 8px; overflow-x: auto; padding: 10px max(16px, (100% - 1080px) / 2); scrollbar-width: none; }
+.filter__row::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); font-size: .94rem; font-weight: 600; white-space: nowrap; transition: background .18s, color .18s;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-        .modification-row {
-            display: grid;
-            grid-template-columns: 100px 1fr 120px; /* Фиксированная ширина столбцов */
-            align-items: center; /* Вертикальное выравнивание */
-            gap: 12px; /* Расстояние между столбцами */
-        }
+/* Карточка */
+.grid { display: grid; gap: 14px; padding-top: 6px; }
+@media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.card { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); }
+.card__top { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; }
+.card__pic { height: 104px; border-radius: 16px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+[data-theme="dark"] .card__pic { padding: 4px; }
+.card__pic img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.card__kicker { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: .82rem; font-weight: 600; line-height: 1.3; color: var(--accent-text); }
+.card__new { background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: .75rem; font-weight: 700; }
+.card h2 { margin: 4px 0 0; font-size: 1.3rem; font-weight: 800; line-height: 1.18; letter-spacing: -.02em; color: var(--heading); }
+.card__sub { color: var(--muted); font-size: .92rem; line-height: 1.35; margin-top: 2px; }
+.card__text { margin: 12px 0 0; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+.card__text.is-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.more { border: 0; background: none; padding: 6px 0; font-size: .92rem; font-weight: 600; color: var(--accent-text); }
 
-        .mod-size {
-            font-weight: bold;
-            text-align: left; /* Выравнивание текста в столбце */
-        }
+/* Варианты и цены */
+.opts { list-style: none; margin: 6px 0 0; padding: 0; }
+.opt { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.opt:last-child { padding-bottom: 0; }
+.opt__size { font-weight: 700; line-height: 1.3; }
+.opt__note { font-size: .86rem; color: var(--muted); line-height: 1.35; }
+.price, .step { width: 124px; height: 44px; border-radius: 999px; }
+.price { border: 0; background: var(--accent); color: #fff; font-weight: 700; white-space: nowrap; transition: transform .12s; }
+.price:active { transform: scale(.96); }
+.step { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; background: var(--accent-soft); color: var(--accent-text); }
+.step button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; }
+.step output { text-align: center; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
-        .mod-desc {
-            text-align: left; /* Описание занимает весь оставшийся доступный размер */
-            font-size: 14px;
-            color: var(--description-text-color); /* Серый текст, светлее в тёмной теме */
-        }
+/* Кнопка корзины внизу */
+.bar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; }
+.bar__btn {
+  pointer-events: auto; width: min(520px, 100%); min-height: 58px; margin: 0 auto; padding: 0 22px 0 14px; border: 0; border-radius: 999px;
+  display: flex; align-items: center; gap: 12px; background: var(--accent); color: #fff; font-size: 1.05rem; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 60, 130, .32);
+}
+.bar__count { min-width: 32px; height: 32px; padding: 0 9px; border-radius: 999px; background: #fff; color: #0056b3; display: grid; place-items: center; font-size: .95rem; }
+.bar__sum { margin-left: auto; white-space: nowrap; }
 
-        .price-button-wrapper {
-            text-align: right; /* Кнопка выравнивается по правому краю */
-        }
+/* Корзина */
+.sheet { position: fixed; inset: 0; z-index: 30; display: grid; align-items: end; justify-items: center; background: rgba(0, 0, 0, .45); }
+.sheet__box {
+  width: min(560px, 100%); max-height: 88%; display: flex; flex-direction: column; outline: 0;
+  background: var(--card); border-radius: 26px 26px 0 0; animation: up .22s ease-out;
+}
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 12px 8px 20px; }
+.sheet__head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; color: var(--heading); }
+.close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; color: var(--muted); }
+.lines { list-style: none; margin: 0; padding: 0 20px; overflow-y: auto; overscroll-behavior: contain; }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.line:first-child { border-top: 0; }
+.line__name { font-weight: 700; line-height: 1.3; }
+.line__opt { color: var(--muted); font-size: .88rem; line-height: 1.35; }
+.line__sum { font-weight: 600; font-size: .94rem; margin-top: 2px; }
+.sheet__foot { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.2rem; font-weight: 800; }
+.hint { margin: 6px 0 14px; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.send { width: 100%; min-height: 56px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font-size: 1.05rem; font-weight: 700; }
+.clear { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--danger); font-weight: 600; font-size: .94rem; }
+.error { margin: 0 0 12px; color: var(--danger); font-weight: 600; font-size: .92rem; }
 
-        .price-button {
-            background-color: var(--button-background);
-            color: var(--button-text-color);
-            border: none;
-            padding: 8px 12px;
-            font-size: 14px;
-            cursor: pointer;
-            border-radius: 4px;
-            width: 100%; /* Кнопка заполняет всю ячейку */
-        }
-
-        .price-button:hover {
-            background-color: var(--button-background);
-        }
-
-        .modification {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 5px 0;
-            border-top: 1px solid #eee;
-        }
-        .modification:first-child {
-            border-top: none;
-        }
-        #cart {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background-color: var(--card-background);
-            color: var(--text-color);
-            border-top: 2px solid #ccc;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            z-index: 1000;
-            font-family: Arial, sans-serif;
-            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        #cart-items {
-            flex: 1;
-            overflow-x: auto;
-            white-space: nowrap;
-            padding-right: 10px;
-            margin-bottom: 10px;
-        }
-
-        #cart-items div {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 5px 0;
-            border-bottom: 1px solid #ddd;
-            font-size: 14px;
-            white-space: normal; /* Длинное название с дозировкой переносится */
-        }
-
-        #cart-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-
-        .icon-button {
-            width: 40px;
-            height: 40px;
-            border: none;
-            border-radius: 50%;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .icon-button.red {
-            background-color: #dc3545;
-            color: white;
-        }
-
-        .icon-button.blue {
-            background-color: #007bff;
-            color: white;
-        }
-        .spacer {
-            height: 80px; /* Высота корзины */
-            width: 100%;
-            background: none; /* Без фона */
-        }
-    </style>
+@media (max-width: 350px) {
+  .card__top { grid-template-columns: 88px 1fr; }
+  .price, .step { width: 112px; }
+  .step { grid-template-columns: 40px 1fr 40px; }
+  .step button { width: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
-    <div class="container">
-    <h1>Каталог товаров</h1>
 
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/bonharen.jpg" alt="Бонхарен" class="product-image">
-            <div class="product-info">
-                <h3>Бонхарен</h3>
-                <p>Действующее вещество - гиалуроновая кислота в форме гиалуроната натрия. Это соединение природного происхождения, которое присутствует в большой концентрации в синовиальной жидкости, которая заполняет полости суставов млекопитающих. При введении препарата внутривенно или подкожно гиалуроновая кислота накапливается в синовиальной жидкости, что обусловливает терапевтический эффект. Происходит восстановление функций пораженного сустава, снимается воспаление, нормализуется состав внутрисуставной жидкости улучшаются ее смазывающие качества.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">6 мл</div>
-                    <div class="mod-desc">Цена за флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Бонхарен', 1, 6400)">6400₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">6 мл</div>
-                    <div class="mod-desc">Цена от 3 флаконов</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Бонхарен', 3, 5400)">5400₽</button>
-                    </div>
-                </div>                
-                <div class="modification-row">
-                    <div class="mod-size">6 мл</div>
-                    <div class="mod-desc">При заказе от 6 флаконов со скидкой</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Бонхарен', 6, 4400)">4400₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<header class="head wrap">
+  <h1>Каталог WellVet</h1>
+  <p>Препараты для собак и лошадей</p>
+</header>
+<nav class="filter" aria-label="Разделы каталога"><div class="filter__row" id="filter"></div></nav>
+<main class="grid wrap" id="grid"></main>
 
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/cytopoint.jpg" alt="Цитопоинт (Cytopoint)" class="product-image">
-            <div class="product-info">
-                <h3>Цитопоинт (Cytopoint)</h3>
-                <p>Инъекция моноклональных тел, для лечения атопических и аллергических дерматитов у собак. Поставляется в упаковке из пяти флаконов по 1 мл. Цена указана за 1 флакон.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">10мг/1мл</div>
-                    <div class="mod-desc">Раствор для инъекций</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Цитопоинт (Cytopoint)', 1, 9900, '10мг/1мл')">9900₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">20мг/1мл</div>
-                    <div class="mod-desc">Раствор для инъекций</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Цитопоинт (Cytopoint)', 1, 12900, '20мг/1мл')">12900₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">30мг/1мл</div>
-                    <div class="mod-desc">Раствор для инъекций</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Цитопоинт (Cytopoint)', 1, 16900, '30мг')">16900₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">40мг/1мл</div>
-                    <div class="mod-desc">Раствор для инъекций</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Цитопоинт (Cytopoint)', 1, 19900, '40мг')">19900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/numelvi.jpg" alt="Нумелви (Numelvi)" class="product-image">
-            <div class="product-info">
-                <h3>Нумелви (Numelvi)</h3>
-                <p>Таблетки от аллергического зуда и атопического дерматита у собак. Препарат второго поколения: действующее вещество атинвицитиниб избирательно блокирует JAK1 — один из ферментов, участвующих в передаче сигнала зуда. В исследовании за 28 дней уменьшал зуд не хуже Апоквела. Дают 1 раз в день с едой. Для собак с 6 месяцев и весом от 3 кг. Производитель — MSD Animal Health.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">4,8 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 20000, '4,8 мг, 90 таблеток')">20000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">7,2 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 25000, '7,2 мг, 90 таблеток')">25000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">21,6 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 30000, '21,6 мг, 90 таблеток')">30000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">31,6 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 35000, '31,6 мг, 90 таблеток')">35000₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/zenrelia.jpg" alt="Зенрелия (Zenrelia)" class="product-image">
-            <div class="product-info">
-                <h3>Зенрелия (Zenrelia)</h3>
-                <p>Таблетки от аллергического зуда и атопического дерматита у собак. Действующее вещество — илуноцитиниб. К 112-му дню исследования зуд был в пределах нормы у 77% собак на Зенрелии и у 53% на Апоквеле. Дают 1 раз в день, с едой или без. Для собак с 12 месяцев и весом от 3 кг. Сроки прививок нужно согласовать с ветеринаром. Производитель — Elanco, США.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">4,8 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 15000, '4,8 мг, 90 таблеток')">15000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">6,4 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 16000, '6,4 мг, 90 таблеток')">16000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">8,5 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 17000, '8,5 мг, 90 таблеток')">17000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">15 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 19000, '15 мг, 90 таблеток')">19000₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/vitamin-k1.jpg" alt="ВИТАМИН K1 (Конакион)" class="product-image">
-            <div class="product-info">
-                <h3>ВИТАМИН K1 (Конакион)</h3>
-                <p>Противоядие от отравления крысиным ядом (кумарином) - инъекционный Витамин K1 (фитоменадион 10 мг/мл) Флакон допускает многоразовое использование «Multiple Dose Vial». Оригинальный препарат из США с максимальной эффективностью и многолетним опытом применения. В России аналогом является «Сангвения».</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">100 мл</div>
-                    <div class="mod-desc">В/венного введения (цена за флакон)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ВИТАМИН K1 (Конакион)', 1, 6400)">6400₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">100 мл</div>
-                    <div class="mod-desc">В/венного введения (цена за флакон при заказе от 4-х флаконов)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ВИТАМИН K1 (Конакион)', 4, 4900)">4900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/k1-tablets.jpg" alt="ВИТАМИН K1 (Коакион) в таблетках" class="product-image">
-            <div class="product-info">
-                <h3>ВИТАМИН K1 (Конакион) в таблетках</h3>
-                <p>Противоядие от отравления крысиным ядом (кумарином) - Витамин K1 (фитоменадион) в таблетках. Является полным аналогом дорогостоящего лекарственного препарата «Конакион».</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">50 x 25 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 50 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ВИТАМИН K1 (Конакион) в таблетках', 1, 5500, '25mg')">5500₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">50 x 50 мг</div>
-                    <div class="mod-desc">Таблетки (цена за упаковку 50 таблеток)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ВИТАМИН K1 (Конакион) в таблетках', 1, 6200,'50mg')">6200₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/diroban.jpg" alt="Диробан (Мелазормин)" class="product-image">
-            <div class="product-info">
-                <h3>Диробан (Мелазормин)</h3>
-                <p>Полный аналог препарата Иммитицид. Одобрен FDA для использования в США. Наиболее эффективный препарат для лечения заражения животных сердчными и легочными гельминтами рода Dirofilaria, которые все чаще регистриуются на территории России. Ампулы мелозормина с сопровождющим флаконами со стерильной водой для инъекций. Препарат вводят глубоко внутримышечно в поясничной области.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">50 мг + 2 мл</div>
-                    <div class="mod-desc">Цена за 1 флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Диробан (Мелазормин)', 1, 14000)">14000₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">50 мг + 2 мл</div>
-                    <div class="mod-desc">Курс из 5 флаконов</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Диробан (Мелазормин)', 1, 64000)">64000₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/pentosan.jpg" alt="ПЕНТОСАН ЭКВИН" class="product-image">
-            <div class="product-info">
-                <h3>ПЕНТОСАН ЭКВИН</h3>
-                <p>Действующее вещество - полисульфат пентозана натрия - полимер растительного происхождения. Пентосан стимулирует метаболизм хондроциов, что приводит к взрастанию образования суставной жидкости нормальной вязкости, что ведет к более эффективной смазке суставов и их укреплению и ограничивает разрушение хряща. Уменьшает боль и воспаление, пряпятствует развитию остеоартрита у возрастных животных.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">50 мл</div>
-                    <div class="mod-desc">В/мышечного или в/венного введения (цена за флакон на 2 курса)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ПЕНТОСАН ЭКВИН', 1, 59900)">59900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/adequan.jpg" alt="АДЕКВАН" class="product-image">
-            <div class="product-info">
-                <h3>АДЕКВАН</h3>
-                <p>Действующее вещество - полисульфат глюкозаминогликана. Адекван по составу аналогичен мукополисахаридам хрящей и отклдывается в хрящевых тканях. Подавлет развитие дегенеративных суставных заболеваний. Является препаратом длительного дейтвия. Представлен в варианте для внутримышечного введения для лошадей, а также для собак.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">7 x 5 мл</div>
-                    <div class="mod-desc">Для лошадей (цена за упаковку/курс)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('АДЕКВАН', 1, 59900)">59900₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">2 x 5 мл</div>
-                    <div class="mod-desc">Для собак (цена за упаковку/курс)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('АДЕКВАН', 1, 29900)">29900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/sarapin.jpg" alt="САРАПИН (P-block)" class="product-image">
-            <div class="product-info">
-                <h3>САРАПИН (P-block)</h3>
-                <p>Обезболивающее и противовоспалитеьное средство на растительной основе.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">100 мл</div>
-                    <div class="mod-desc">Цена за флакон от 6 фл</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('САРАПИН (P-block)', 6, 8800)">8800₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">100 мл</div>
-                    <div class="mod-desc">Цена за 1 флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('САРАПИН (P-block)', 1, 9900)">9900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/osphos.jpg" alt="ОСФОС (Osphos)" class="product-image">
-            <div class="product-info">
-                <h3>ОСФОС (Osphos)</h3>
-                <p>Осфос - бисфосфонат. Альтернатива нового поколения препарату Тилдрен. Поставка из США. Активное вещество: <br>
-                    динатрия клодроната тетрагидрат (эквивалентно динатрия клодронату — 60 мг/мл). Флакон 15 мл для однократного внутримышечного введения. Применяется при навикулярном синдроме у лошадей.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">15 мл</div>
-                    <div class="mod-desc">Цена за флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ОСФОС (Osphos)', 1, 44900)">44900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/prascend.jpg" alt="Прасценд (Prascend)" class="product-image">
-            <div class="product-info">
-                <h3>Прасценд (Prascend)</h3>
-                <p>Prascend - это современный ветеринарный прпарат для лечения болезни Кушинга у лошадей. Активным ингредиентом является перголид, который снижает уровень гормона ACTH в организме ошади и уменьшает симптомы болезни. Препарат широко применяется в ветеринарной медицине.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">1 мг</div>
-                    <div class="mod-desc">60 таблеток</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Прасценд (Prascend)', 1, 38000)">38000₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/xxterra.jpg" alt="ИКСТЕРРА (XXTerra)" class="product-image">
-            <div class="product-info">
-                <h3>ИКСТЕРРА (XXTerra)</h3>
-                <p>Очень эффективный травяый сбо с хлоридом цинка против саркоидоза. Наносится на саркоидоз один раз в день в течение 4 дней. Сделано в США.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">57 гр</div>
-                    <div class="mod-desc">Паста (большая банка - 57 грамм)</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('ИКСТЕРРА (XXTerra)', 1, 29600)">29600₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/rakelin.jpg" alt="РЕЗЕРПИН (Ракелин)" class="product-image">
-            <div class="product-info">
-                <h3>РЕЗЕРПИН (Ракелин)</h3>
-                <p>Резерпин (Ракелин) - длительно действующее неседативное успокоительное средство. Применяется для лошадей в период ренинга, при транспортировке и других стрессовых для лошади факторов. Аналог австралийского препарата Ракелин. Экономичный флакон 50 мл.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">50 мл</div>
-                    <div class="mod-desc">Цена за флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('РЕЗЕРПИН (Ракелин)', 1, 16800)">16800₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/deladine.jpg" alt="Деладин (Deladine)" class="product-image">
-            <div class="product-info">
-                <h3>Деладин (Deladine)</h3>
-                <p>Деладин - полный аналог препарата "Бриодин" (Briodine) - инъекция 2% йода в кунжутном масле в 100 мл флаконе. Этот комбинированный инъекционный препарат является отличным средством, которое вызывает увеличение притока крови в обработанную область. Очень эффективен при лечении болезненности и дисфункции мышц.</p>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">50 мл</div>
-                    <div class="mod-desc">Раствор для инъекций от 6 фл</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Деладин (Deladine)', 6, 9900)">9900₽</button>
-                    </div>
-                </div>
-                <div class="modification-row">
-                    <div class="mod-size">50 мл</div>
-                    <div class="mod-desc">Раствор для инъекций 1 фл</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Деладин (Deladine)', 1, 11900)">11900₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ⚡ НОВЫЙ ТОВАР ДОБАВЛЕН — HEMO-15 (Гемобаланс) -->
-    <div class="card">
-        <div class="card-header">
-            <img src="assets/hemo15.jpg" alt="Hemo-15 (Гемобаланс)" class="product-image">
-            <div class="product-info">
-                <h3>Hemo-15 (Гемобаланс)</h3>
-                <p>Раствор для инъекций, имеющий в составе уникальную комбинацию аминокислот, витаминов, железа, меди и других минералов.</p>
-            </div>
-        </div>
-
-        <div class="card-body">
-            <div class="modifications">
-                <div class="modification-row">
-                    <div class="mod-size">100 мл</div>
-                    <div class="mod-desc">Цена за флакон</div>
-                    <div class="price-button-wrapper">
-                        <button class="price-button" onclick="addToCart('Hemo-15 (Гемобаланс)', 1, 6500)">6500₽</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+<div class="bar" id="bar" hidden>
+  <button type="button" class="bar__btn" id="open-cart">
+    <span class="bar__count" id="bar-count"></span><span>Корзина</span><span class="bar__sum" id="bar-sum"></span>
+  </button>
 </div>
 
-    <div class="spacer"></div>
-<div id="cart">
-    <div id="cart-items"><p style="margin: 0;">Корзина пуста</p></div>
-    <div id="cart-actions">
-        <button onclick="clearCart()" class="icon-button red">
-            🗑️
-        </button>
-        <button onclick="sendOrderToBot()" class="icon-button blue">
-            ✅
-        </button>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet__box" id="sheet-box" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <div class="sheet__head">
+      <h2 id="sheet-title">Ваш заказ</h2>
+      <button type="button" class="close" id="close-cart" aria-label="Закрыть корзину"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <ul class="lines" id="lines"></ul>
+    <div class="sheet__foot">
+      <div class="total"><span>Итого</span><span id="total"></span></div>
+      <p class="hint" id="hint"></p>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="button" class="send" id="send">Отправить заказ</button>
+      <button type="button" class="clear" id="clear">Очистить корзину</button>
+    </div>
+  </div>
 </div>
-<div id="order-confirmation" style="display: none;">
-    <h3>Подтверждение заказа</h3>
-    <p>Пожалуйста, введите ваше имя и номер телефона для связи:</p>
-    <input type="text" id="user-name" placeholder="Ваше имя" required>
-    <input type="tel" id="user-phone" placeholder="Ваш номер телефона" required>
-    <button id="submit-order">Отправить заказ</button>
-</div>
-<button id="confirm-order" onclick="showOrderConfirmation()">Подтвердить заказ</button>
+
 <script>
-let cart = [];
+/* =====================================================================
+   ТОВАРЫ И ЦЕНЫ. Чтобы поменять цену, исправьте число после price.
+     name  — название в заказе, который приходит в бот
+     title, sub — крупное и мелкое название на карточке
+     cat   — раздел: itch (зуд), joints (суставы), poison (отравление), other
+     size, note — вариант и пояснение; order — вариант в заказе, если нужен подробнее
+     min   — наименьшее количество для этой цены
+   ===================================================================== */
+const PRODUCTS = [
+  {
+    name: 'Бонхарен', title: 'Бонхарен', sub: 'Bonharen', img: 'bonharen', cat: 'joints', kicker: 'Для суставов',
+    text: 'Действующее вещество — гиалуроновая кислота в форме гиалуроната натрия. Это соединение природного происхождения, которое присутствует в большой концентрации в синовиальной жидкости, которая заполняет полости суставов млекопитающих. При введении препарата внутривенно или подкожно гиалуроновая кислота накапливается в синовиальной жидкости, что обусловливает терапевтический эффект. Происходит восстановление функций поражённого сустава, снимается воспаление, нормализуется состав внутрисуставной жидкости, улучшаются её смазывающие качества.',
+    options: [
+      { size: '6 мл', note: 'Цена за флакон', price: 6400 },
+      { size: '6 мл', note: 'За флакон, от 3 флаконов', price: 5400, min: 3 },
+      { size: '6 мл', note: 'За флакон, от 6 флаконов', price: 4400, min: 6 },
+    ],
+  },
+  {
+    name: 'Цитопоинт (Cytopoint)', title: 'Цитопоинт', sub: 'Cytopoint', img: 'cytopoint', cat: 'itch', kicker: 'От зуда у собак',
+    text: 'Инъекция моноклональных тел для лечения атопических и аллергических дерматитов у собак. Поставляется в упаковке из пяти флаконов по 1 мл. Цена указана за 1 флакон.',
+    options: [
+      { size: '10 мг/1 мл', note: 'Раствор для инъекций', price: 9900 },
+      { size: '20 мг/1 мл', note: 'Раствор для инъекций', price: 12900 },
+      { size: '30 мг/1 мл', note: 'Раствор для инъекций', price: 16900 },
+      { size: '40 мг/1 мл', note: 'Раствор для инъекций', price: 19900 },
+    ],
+  },
+  {
+    name: 'Нумелви (Numelvi)', title: 'Нумелви', sub: 'Numelvi', img: 'numelvi', cat: 'itch', kicker: 'От зуда у собак', isNew: true,
+    text: 'Таблетки от аллергического зуда и атопического дерматита у собак. Препарат второго поколения: действующее вещество атинвицитиниб избирательно блокирует JAK1 — один из ферментов, участвующих в передаче сигнала зуда. В исследовании за 28 дней уменьшал зуд не хуже Апоквела. Дают 1 раз в день с едой. Для собак с 6 месяцев и весом от 3 кг. Производитель — MSD Animal Health.',
+    options: [
+      { size: '4,8 мг', note: '90 таблеток', order: '4,8 мг, 90 таблеток', price: 20000 },
+      { size: '7,2 мг', note: '90 таблеток', order: '7,2 мг, 90 таблеток', price: 25000 },
+      { size: '21,6 мг', note: '90 таблеток', order: '21,6 мг, 90 таблеток', price: 30000 },
+      { size: '31,6 мг', note: '90 таблеток', order: '31,6 мг, 90 таблеток', price: 35000 },
+    ],
+  },
+  {
+    name: 'Зенрелия (Zenrelia)', title: 'Зенрелия', sub: 'Zenrelia', img: 'zenrelia', cat: 'itch', kicker: 'От зуда у собак', isNew: true,
+    text: 'Таблетки от аллергического зуда и атопического дерматита у собак. Действующее вещество — илуноцитиниб. К 112-му дню исследования зуд был в пределах нормы у 77% собак на Зенрелии и у 53% на Апоквеле. Дают 1 раз в день, с едой или без. Для собак с 12 месяцев и весом от 3 кг. Сроки прививок нужно согласовать с ветеринаром. Производитель — Elanco, США.',
+    options: [
+      { size: '4,8 мг', note: '90 таблеток', order: '4,8 мг, 90 таблеток', price: 15000 },
+      { size: '6,4 мг', note: '90 таблеток', order: '6,4 мг, 90 таблеток', price: 16000 },
+      { size: '8,5 мг', note: '90 таблеток', order: '8,5 мг, 90 таблеток', price: 17000 },
+      { size: '15 мг', note: '90 таблеток', order: '15 мг, 90 таблеток', price: 19000 },
+    ],
+  },
+  {
+    name: 'Витамин K1 (Конакион)', title: 'Витамин K1', sub: 'Конакион, раствор', img: 'vitamin-k1', cat: 'poison', kicker: 'Противоядие от крысиного яда',
+    text: 'Противоядие от отравления крысиным ядом (кумарином) — инъекционный Витамин K1 (фитоменадион 10 мг/мл). Флакон допускает многоразовое использование «Multiple Dose Vial». Оригинальный препарат из США с максимальной эффективностью и многолетним опытом применения. В России аналогом является «Сангвения».',
+    options: [
+      { size: '100 мл', note: 'Внутривенно, цена за флакон', price: 6400 },
+      { size: '100 мл', note: 'Внутривенно, за флакон от 4 флаконов', price: 4900, min: 4 },
+    ],
+  },
+  {
+    name: 'Витамин K1 (Конакион) в таблетках', title: 'Витамин K1 в таблетках', sub: 'Конакион', img: 'k1-tablets', cat: 'poison', kicker: 'Противоядие от крысиного яда',
+    text: 'Противоядие от отравления крысиным ядом (кумарином) — Витамин K1 (фитоменадион) в таблетках. Является полным аналогом дорогостоящего лекарственного препарата «Конакион».',
+    options: [
+      { size: '25 мг', note: '50 таблеток', order: '25 мг, 50 таблеток', price: 5500 },
+      { size: '50 мг', note: '50 таблеток', order: '50 мг, 50 таблеток', price: 6200 },
+    ],
+  },
+  {
+    name: 'Диробан (Мелазормин)', title: 'Диробан', sub: 'Мелазормин', img: 'diroban', cat: 'other', kicker: 'От сердечных гельминтов',
+    text: 'Полный аналог препарата Иммитицид. Одобрен FDA для использования в США. Наиболее эффективный препарат для лечения заражения животных сердечными и лёгочными гельминтами рода Dirofilaria, которые всё чаще регистрируются на территории России. Ампулы мелазормина с сопровождающими флаконами со стерильной водой для инъекций. Препарат вводят глубоко внутримышечно в поясничной области.',
+    options: [
+      { size: '50 мг + 2 мл', note: 'Цена за 1 флакон', order: '50 мг + 2 мл, 1 флакон', price: 14000 },
+      { size: '50 мг + 2 мл', note: 'Курс из 5 флаконов', order: '50 мг + 2 мл, курс из 5 флаконов', price: 64000 },
+    ],
+  },
+  {
+    name: 'Пентосан Эквин', title: 'Пентосан Эквин', sub: 'Pentosan', img: 'pentosan', cat: 'joints', kicker: 'Для суставов',
+    text: 'Действующее вещество — полисульфат пентозана натрия, полимер растительного происхождения. Пентосан стимулирует метаболизм хондроцитов, что приводит к возрастанию образования суставной жидкости нормальной вязкости, что ведёт к более эффективной смазке суставов и их укреплению и ограничивает разрушение хряща. Уменьшает боль и воспаление, препятствует развитию остеоартрита у возрастных животных.',
+    options: [
+      { size: '50 мл', note: 'Внутримышечно или внутривенно, флакон на 2 курса', price: 59900 },
+    ],
+  },
+  {
+    name: 'Адекван', title: 'Адекван', sub: 'Adequan', img: 'adequan', cat: 'joints', kicker: 'Для суставов',
+    text: 'Действующее вещество — полисульфат глюкозаминогликана. Адекван по составу аналогичен мукополисахаридам хрящей и откладывается в хрящевых тканях. Подавляет развитие дегенеративных суставных заболеваний. Является препаратом длительного действия. Представлен в варианте для внутримышечного введения для лошадей, а также для собак.',
+    options: [
+      { size: '7 × 5 мл', note: 'Для лошадей, упаковка на курс', order: '7 × 5 мл, для лошадей', price: 59900 },
+      { size: '2 × 5 мл', note: 'Для собак, упаковка на курс', order: '2 × 5 мл, для собак', price: 29900 },
+    ],
+  },
+  {
+    name: 'Сарапин (P-block)', title: 'Сарапин', sub: 'P-block', img: 'sarapin', cat: 'joints', kicker: 'Обезболивающее',
+    text: 'Обезболивающее и противовоспалительное средство на растительной основе.',
+    options: [
+      { size: '100 мл', note: 'Цена за флакон', price: 9900 },
+      { size: '100 мл', note: 'За флакон, от 6 флаконов', price: 8800, min: 6 },
+    ],
+  },
+  {
+    name: 'Осфос (Osphos)', title: 'Осфос', sub: 'Osphos', img: 'osphos', cat: 'joints', kicker: 'Навикулярный синдром у лошадей',
+    text: 'Осфос — бисфосфонат. Альтернатива нового поколения препарату Тилдрен. Поставка из США. Активное вещество: динатрия клодроната тетрагидрат (эквивалентно динатрия клодронату — 60 мг/мл). Флакон 15 мл для однократного внутримышечного введения. Применяется при навикулярном синдроме у лошадей.',
+    options: [
+      { size: '15 мл', note: 'Цена за флакон', price: 44900 },
+    ],
+  },
+  {
+    name: 'Прасценд (Prascend)', title: 'Прасценд', sub: 'Prascend', img: 'prascend', cat: 'other', kicker: 'Болезнь Кушинга у лошадей',
+    text: 'Prascend — это современный ветеринарный препарат для лечения болезни Кушинга у лошадей. Активным ингредиентом является перголид, который снижает уровень гормона ACTH в организме лошади и уменьшает симптомы болезни. Препарат широко применяется в ветеринарной медицине.',
+    options: [
+      { size: '1 мг', note: '60 таблеток', order: '1 мг, 60 таблеток', price: 38000 },
+    ],
+  },
+  {
+    name: 'Икстерра (XXTerra)', title: 'Икстерра', sub: 'XXTerra', img: 'xxterra', cat: 'other', kicker: 'Против саркоидоза',
+    text: 'Очень эффективный травяной сбор с хлоридом цинка против саркоидоза. Наносится на саркоидоз один раз в день в течение 4 дней. Сделано в США.',
+    options: [
+      { size: '57 г', note: 'Паста, большая банка', price: 29600 },
+    ],
+  },
+  {
+    name: 'Резерпин (Ракелин)', title: 'Резерпин', sub: 'Ракелин', img: 'rakelin', cat: 'other', kicker: 'Успокоительное для лошадей',
+    text: 'Резерпин (Ракелин) — длительно действующее неседативное успокоительное средство. Применяется для лошадей в период тренинга, при транспортировке и других стрессовых для лошади факторах. Аналог австралийского препарата Ракелин. Экономичный флакон 50 мл.',
+    options: [
+      { size: '50 мл', note: 'Цена за флакон', price: 16800 },
+    ],
+  },
+  {
+    name: 'Деладин (Deladine)', title: 'Деладин', sub: 'Deladine', img: 'deladine', cat: 'joints', kicker: 'Для мышц',
+    text: 'Деладин — полный аналог препарата «Бриодин» (Briodine) — инъекция 2% йода в кунжутном масле в 100 мл флаконе. Этот комбинированный инъекционный препарат является отличным средством, которое вызывает увеличение притока крови в обработанную область. Очень эффективен при лечении болезненности и дисфункции мышц.',
+    options: [
+      { size: '50 мл', note: 'Раствор для инъекций, 1 флакон', price: 11900 },
+      { size: '50 мл', note: 'За флакон, от 6 флаконов', price: 9900, min: 6 },
+    ],
+  },
+  {
+    name: 'Hemo-15 (Гемобаланс)', title: 'Hemo-15', sub: 'Гемобаланс', img: 'hemo15', cat: 'other', kicker: 'Витамины и минералы',
+    text: 'Раствор для инъекций, имеющий в составе уникальную комбинацию аминокислот, витаминов, железа, меди и других минералов.',
+    options: [
+      { size: '100 мл', note: 'Цена за флакон', price: 6500 },
+    ],
+  },
+];
 
-// Инициализация WebApp
-const tg = window.Telegram.WebApp;
-tg.ready();
+const CATEGORIES = [
+  ['all', 'Все'], ['itch', 'Зуд у собак'], ['joints', 'Суставы и мышцы'], ['poison', 'Отравление'], ['other', 'Другое'],
+];
 
-// Отладочные логи
-console.log('WebApp initData:', tg.initData);
-console.log('WebApp initDataUnsafe:', tg.initDataUnsafe);
-console.log('Current User:', tg.initDataUnsafe.user);
-console.log('Start Param:', tg.initDataUnsafe.start_param);
-
-// Можно также добавить логи для отладки
-console.log('WebApp ready:', tg.initDataUnsafe);
-
-// Инициализация при загрузке страницы
-document.addEventListener('DOMContentLoaded', function() {
-    try {
-        if (tg) {
-            console.log('Telegram.WebApp найден');
-            tg.ready();
-            // Расширяем видимую область на всю высоту
-            tg.expand();
-            
-            // Добавляем информацию о версии и платформе
-            console.log('WebApp версия:', tg.version);
-            console.log('Платформа:', tg.platform);
-        } else {
-            console.error('Telegram.WebApp не найден');
-        }
-    } catch (error) {
-        console.error('Ошибка при инициализации WebApp:', error);
-    }
-});
-
-// Функция добавления товара в корзину
-function addToCart(name, minQty, price, modification) {
-    const existingItem = cart.find(item => item.name === name && item.price === price);
-    if (existingItem) {
-        existingItem.quantity += minQty;
-    } else {
-        cart.push({ name, quantity: minQty, price, modification });
-    }
-    updateCart();
-}
-
-// Функция очистки корзины
-function clearCart() {
-    cart = [];
-    updateCart();
-}
-
-// Функция обновления содержимого корзины
-function updateCart() {
-    const cartItemsContainer = document.getElementById("cart-items");
-    cartItemsContainer.innerHTML = ""; // Очистить текущий список товаров
-
-    if (cart.length === 0) {
-        cartItemsContainer.innerHTML = '<p style="margin: 0;">Корзина пуста</p>';
-        return;
-    }
-
-    cart.forEach(item => {
-        const itemElement = document.createElement("div");
-        itemElement.style.display = "flex";
-        itemElement.style.justifyContent = "space-between";
-        itemElement.style.alignItems = "center";
-        itemElement.style.borderBottom = "1px solid #ddd";
-        itemElement.style.padding = "5px 0";
-
-        itemElement.innerHTML = `
-            <span>${item.name}${item.modification ? ', ' + item.modification : ''} (${item.quantity}&nbsp;шт.)</span>
-            <span style="white-space: nowrap;"><strong>${item.quantity * item.price} руб.</strong></span>
-        `;
-
-        cartItemsContainer.appendChild(itemElement);
-    });
-}
-
-// Передача заказа боту.
-// tg.sendData работает, только если каталог открыт с кнопки клавиатуры — тогда initData пустой.
-// С кнопки под сообщением и с синей кнопки меню подставляем заказ в поле сообщения бота:
-// покупателю остаётся его отправить. Первую строку бот узнаёт по ORDER_PREFIX в bot.py.
+/* ---------------------------------------------------------------- бот */
 const BOT_USERNAME = 'WellvetRuBot';
+// С этой строки начинается заказ, который подставляется в поле сообщения. Такая же строка — в bot.py.
 const ORDER_PREFIX = '🛒 Заказ из каталога';
 
-function deliverOrder(orderData) {
-    if (!tg.initData) {
-        tg.sendData(JSON.stringify(orderData));
-        return;
-    }
-    const lines = [ORDER_PREFIX, orderData.text, `Итого: ${orderData.total}₽`];
-    if (orderData.userName) lines.push(`Имя: ${orderData.userName}`);
-    if (orderData.userPhone) lines.push(`Телефон: ${orderData.userPhone}`);
-    tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?text=${encodeURIComponent(lines.join('\n'))}`);
-    setTimeout(() => tg.close(), 300);
+/* ------------------------------------------------------------ каталог */
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString('ru-RU') + ' ₽';
+const ICON = {
+  plus: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  minus: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>',
+};
+
+// Все варианты по ключу «номер товара-номер варианта»
+const OPTIONS = new Map();
+PRODUCTS.forEach((p, i) => p.options.forEach((o, j) => OPTIONS.set(`${i}-${j}`, { ...o, product: p, min: o.min || 1 })));
+const cart = new Map(); // ключ варианта → количество
+
+function control(key) {
+  const o = OPTIONS.get(key), qty = cart.get(key) || 0;
+  const label = `${o.product.title}, ${o.order || o.size}`;
+  if (!qty) return `<button type="button" class="price" data-add="${key}" aria-label="Добавить: ${label}, ${money(o.price)}">${money(o.price)}</button>`;
+  return `<div class="step"><button type="button" data-sub="${key}" aria-label="Убрать: ${label}">${ICON.minus}</button>` +
+    `<output>${qty}</output><button type="button" data-add="${key}" aria-label="Добавить ещё: ${label}">${ICON.plus}</button></div>`;
 }
 
-// Обработчик кнопки «Отправить заказ» — один на страницу, чтобы заказ не уходил дважды
-// и в него попадало всё, что лежит в корзине в момент нажатия
-tg.MainButton.onClick(() => {
-    if (cart.length > 0) {
-        const orderText = cart.map(item => 
-            `${item.name} (${item.modification || 'Без модификации'}) x${item.quantity} = ${item.price * item.quantity}₽`
-        ).join('\n');
-        deliverOrder({
-            text: orderText,
-            total: cart.reduce((sum, item) => sum + item.quantity * item.price, 0)
-        });
-        cart = [];
-        updateCart();
-    }
-    tg.MainButton.hide();
+function noteFor(key) {
+  const o = OPTIONS.get(key), qty = cart.get(key);
+  return qty ? `${qty} × ${money(o.price)}` : o.note;
+}
+
+$('filter').innerHTML = CATEGORIES.map(([id, label]) =>
+  `<button type="button" class="chip" data-cat="${id}" aria-pressed="${id === 'all'}">${label}</button>`).join('');
+
+$('grid').innerHTML = PRODUCTS.map((p, i) => `
+  <article class="card" data-cat="${p.cat}">
+    <div class="card__top">
+      <div class="card__pic"><img src="assets/${p.img}.jpg" alt="${p.title}: упаковка" ${i > 2 ? 'loading="lazy"' : ''}></div>
+      <div>
+        <div class="card__kicker">${p.isNew ? '<span class="card__new">Новинка</span>' : ''}<span>${p.kicker}</span></div>
+        <h2>${p.title}</h2>
+        <div class="card__sub">${p.sub}</div>
+      </div>
+    </div>
+    <p class="card__text is-short" id="text-${i}">${p.text}</p>
+    <button type="button" class="more" data-more="${i}" aria-expanded="false" aria-controls="text-${i}">Подробнее</button>
+    <ul class="opts">${p.options.map((o, j) => `
+      <li class="opt">
+        <div><div class="opt__size">${o.size}</div><div class="opt__note" data-note="${i}-${j}">${o.note}</div></div>
+        <div data-control="${i}-${j}">${control(`${i}-${j}`)}</div>
+      </li>`).join('')}
+    </ul>
+  </article>`).join('');
+
+// «Подробнее» нужно только там, где текст не помещается в две строки
+function fitTexts() {
+  document.querySelectorAll('.more').forEach(b => {
+    const t = $('text-' + b.dataset.more);
+    if (t.classList.contains('is-short') && t.clientHeight) b.hidden = t.scrollHeight <= t.clientHeight + 2;
+  });
+}
+fitTexts();
+window.addEventListener('resize', fitTexts);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTexts);
+
+/* ------------------------------------------------------------ корзина */
+const cartTotal = () => [...cart].reduce((s, [key, qty]) => s + OPTIONS.get(key).price * qty, 0);
+
+function refresh(key) {
+  (key ? [key] : [...OPTIONS.keys()]).forEach(k => {
+    document.querySelector(`[data-control="${k}"]`).innerHTML = control(k);
+    document.querySelector(`[data-note="${k}"]`).textContent = noteFor(k);
+  });
+  $('bar').hidden = cart.size === 0;
+  $('bar-count').textContent = [...cart.values()].reduce((a, b) => a + b, 0);
+  $('bar-sum').textContent = $('total').textContent = money(cartTotal());
+  $('lines').innerHTML = [...cart].map(([k, qty]) => {
+    const o = OPTIONS.get(k);
+    return `<li class="line"><div><div class="line__name">${o.product.title}</div><div class="line__opt">${o.order || o.size}</div>` +
+      `<div class="line__sum">${money(o.price * qty)}</div></div>${control(k)}</li>`;
+  }).join('');
+  $('error').hidden = true;
+  if (!cart.size) closeCart();
+}
+
+function add(key) {
+  const qty = cart.get(key) || 0;
+  cart.set(key, qty ? qty + 1 : OPTIONS.get(key).min);
+  refresh(key);
+}
+
+function sub(key) {
+  const qty = (cart.get(key) || 0) - 1;
+  if (qty < OPTIONS.get(key).min) cart.delete(key); else cart.set(key, qty);
+  refresh(key);
+}
+
+function openCart() {
+  $('hint').textContent = sendsDirectly()
+    ? 'После отправки бот попросит ваше имя и телефон.'
+    : 'Откроется чат с готовым текстом заказа. Отправьте это сообщение, и мы получим заказ.';
+  $('sheet').hidden = false;
+  document.body.classList.add('is-locked');
+  $('sheet-box').focus({ preventScroll: true });
+  backButton(true);
+}
+
+function closeCart() {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = true;
+  document.body.classList.remove('is-locked');
+  backButton(false);
+  if (cart.size) $('open-cart').focus({ preventScroll: true });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (e.target === $('sheet')) return closeCart();
+  if (!b) return;
+  if (b.dataset.add || b.dataset.sub) {
+    const key = b.dataset.add || b.dataset.sub, inSheet = $('sheet').contains(b);
+    b.dataset.add ? add(key) : sub(key);
+    // Кнопка перерисована — возвращаем фокус на её место
+    const scope = inSheet ? $('lines') : document.querySelector(`[data-control="${key}"]`);
+    const next = scope.querySelector(`[data-${b.dataset.add ? 'add' : 'sub'}="${key}"]`) || scope.querySelector(`[data-add="${key}"]`);
+    if (next) next.focus({ preventScroll: true });
+  } else if (b.dataset.cat) {
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    document.querySelectorAll('.card').forEach(c => { c.hidden = b.dataset.cat !== 'all' && c.dataset.cat !== b.dataset.cat; });
+    b.scrollIntoView({ block: 'nearest', inline: 'center' });
+    window.scrollTo(0, 0);
+    fitTexts();
+  } else if (b.dataset.more) {
+    const short = $('text-' + b.dataset.more).classList.toggle('is-short');
+    b.textContent = short ? 'Подробнее' : 'Свернуть';
+    b.setAttribute('aria-expanded', String(!short));
+  }
 });
+$('open-cart').addEventListener('click', openCart);
+$('close-cart').addEventListener('click', closeCart);
+$('clear').addEventListener('click', () => { cart.clear(); refresh(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
 
-// Функция отправки заказа боту
-function sendOrderToBot() {
-    if (cart.length === 0) {
-        alert("Корзина пуста");
-        return;
+/* ----------------------------------------------------- отправка заказа */
+let tg = null; // появится, когда загрузится скрипт Telegram
+
+// Напрямую боту (sendData) заказ уходит, только если каталог открыт с кнопки клавиатуры —
+// тогда Telegram не передаёт initData. С кнопки под сообщением заказ подставляется в поле сообщения.
+const inTelegram = () => Boolean(tg && (tg.platform !== 'unknown' || window.TelegramWebviewProxy));
+const sendsDirectly = () => inTelegram() && !tg.initData;
+
+function sendOrder() {
+  if (!cart.size) return;
+  const text = [...cart].map(([key, qty]) => {
+    const o = OPTIONS.get(key);
+    return `${o.product.name} (${o.order || o.size}) x${qty} = ${o.price * qty}₽`;
+  }).join('\n');
+  const total = cartTotal();
+
+  try {
+    if (sendsDirectly()) {
+      tg.sendData(JSON.stringify({ text, total }));
+    } else {
+      const message = [ORDER_PREFIX, text, `Итого: ${total}₽`].join('\n');
+      const link = `https://t.me/${BOT_USERNAME}?text=${encodeURIComponent(message)}`;
+      if (inTelegram()) {
+        tg.openTelegramLink(link);
+        setTimeout(() => tg.close(), 300);
+      } else {
+        window.location.href = link;
+      }
     }
+    cart.clear();
+    refresh();
+  } catch (error) {
+    console.error('Ошибка при отправке заказа:', error);
+    $('error').textContent = 'Не получилось отправить заказ. Попробуйте ещё раз или напишите нам в чат.';
+    $('error').hidden = false;
+  }
+}
+$('send').addEventListener('click', sendOrder);
 
-    try {
-        tg.MainButton.setText('Отправить заказ');
-        tg.MainButton.show();
+/* ------------------------------------------------------ тема и Telegram */
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    } catch (error) {
-        console.error('Ошибка при отправке заказа:', error);
-        alert('Ошибка при отправке заказа');
-    }
+function applyTheme() {
+  const dark = inTelegram() ? tg.colorScheme === 'dark' : darkQuery.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  if (!inTelegram()) return;
+  const bg = dark ? '#121212' : '#f9f9f9';
+  if (tg.isVersionAtLeast('6.1')) tg.setBackgroundColor(bg);
+  if (tg.isVersionAtLeast('6.9')) tg.setHeaderColor(bg);
 }
 
-function adjustSpacer() {
-    const spacer = document.querySelector(".spacer");
-
-    if (cart && spacer) {
-        spacer.style.height = cart.offsetHeight + "px";
-    }
+function backButton(show) {
+  if (inTelegram() && tg.isVersionAtLeast('6.1')) show ? tg.BackButton.show() : tg.BackButton.hide();
 }
 
-// Вызываем функцию при загрузке страницы и изменении размера окна
-window.addEventListener("load", adjustSpacer);
-window.addEventListener("resize", adjustSpacer)
+applyTheme();
+if (darkQuery.addEventListener) darkQuery.addEventListener('change', applyTheme);
 
-if (window.location.href.indexOf('https://t.me') === -1 && !window.Telegram.WebApp) {
-    alert('Это приложение должно быть открыто через Telegram');
-}
-
-console.log('WebApp initialized:', tg);
-console.log('Bot username:', tg.initDataUnsafe.user);
-
-// Функция для установки темы
-function setTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-}
-
-// Проверка предпочтений пользователя
-const userPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-setTheme(userPrefersDark ? 'dark' : 'light');
-
-// Слушаем изменения предпочтений
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-    setTheme(event.matches ? 'dark' : 'light');
-});
-
-// Отображение формы для ввода имени и телефона
-function showOrderConfirmation() {
-    document.getElementById('order-confirmation').style.display = 'block';
-}
-
-// Обработка отправки заказа
-document.getElementById('submit-order').addEventListener('click', async () => {
-    const name = document.getElementById('user-name').value;
-    const phone = document.getElementById('user-phone').value;
-
-    if (!name || !phone) {
-        alert("Пожалуйста, заполните все поля.");
-        return;
-    }
-
-    try {
-        const orderText = cart.map(item => 
-            `${item.name} (${item.modification || 'Без модификации'}) x${item.quantity} = ${item.price * item.quantity}₽`
-        ).join('\n');
-
-        const orderData = {
-            text: orderText,
-            total: cart.reduce((sum, item) => sum + item.quantity * item.price, 0),
-            userName: name,
-            userPhone: phone
-        };
-
-        deliverOrder(orderData);
-
-        // Очищаем корзину и скрываем форму
-        cart = [];
-        updateCart();
-        document.getElementById('order-confirmation').style.display = 'none';
-    } catch (error) {
-        console.error('Ошибка при отпрвке заказа:', error);
-        alert('Ошибка при отправке заказа: ' + error.message);
-    }
-});
-</script></body></html>
+// Скрипт Telegram грузим отдельно: каталог виден сразу, даже если telegram.org отвечает медленно
+const script = document.createElement('script');
+script.src = 'https://telegram.org/js/telegram-web-app.js';
+script.onload = () => {
+  tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  tg.onEvent('themeChanged', applyTheme);
+  if (tg.isVersionAtLeast('6.1')) tg.BackButton.onClick(closeCart);
+  applyTheme();
+};
+document.head.appendChild(script);
+</script>
+</body>
+</html>
