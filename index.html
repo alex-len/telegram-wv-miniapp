@@ -94,7 +94,7 @@
         .mod-desc {
             text-align: left; /* Описание занимает весь оставшийся доступный размер */
             font-size: 14px;
-            color: #555; /* Серый текст */
+            color: var(--description-text-color); /* Серый текст, светлее в тёмной теме */
         }
 
         .price-button-wrapper {
@@ -131,7 +131,8 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: white;
+            background-color: var(--card-background);
+            color: var(--text-color);
             border-top: 2px solid #ccc;
             padding: 10px;
             display: flex;
@@ -154,9 +155,11 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             padding: 5px 0;
             border-bottom: 1px solid #ddd;
             font-size: 14px;
+            white-space: normal; /* Длинное название с дозировкой переносится */
         }
 
         #cart-actions {
@@ -269,6 +272,90 @@
                     <div class="mod-desc">Раствор для инъекций</div>
                     <div class="price-button-wrapper">
                         <button class="price-button" onclick="addToCart('Цитопоинт (Cytopoint)', 1, 19900, '40мг')">19900₽</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <img src="assets/numelvi.jpg" alt="Нумелви (Numelvi)" class="product-image">
+            <div class="product-info">
+                <h3>Нумелви (Numelvi)</h3>
+                <p>Таблетки от аллергического зуда и атопического дерматита у собак. Препарат второго поколения: действующее вещество атинвицитиниб избирательно блокирует JAK1 — один из ферментов, участвующих в передаче сигнала зуда. В исследовании за 28 дней уменьшал зуд не хуже Апоквела. Дают 1 раз в день с едой. Для собак с 6 месяцев и весом от 3 кг. Производитель — MSD Animal Health.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="modifications">
+                <div class="modification-row">
+                    <div class="mod-size">4,8 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 20000, '4,8 мг, 90 таблеток')">20000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">7,2 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 25000, '7,2 мг, 90 таблеток')">25000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">21,6 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 30000, '21,6 мг, 90 таблеток')">30000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">31,6 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Нумелви (Numelvi)', 1, 35000, '31,6 мг, 90 таблеток')">35000₽</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <img src="assets/zenrelia.jpg" alt="Зенрелия (Zenrelia)" class="product-image">
+            <div class="product-info">
+                <h3>Зенрелия (Zenrelia)</h3>
+                <p>Таблетки от аллергического зуда и атопического дерматита у собак. Действующее вещество — илуноцитиниб. К 112-му дню исследования зуд был в пределах нормы у 77% собак на Зенрелии и у 53% на Апоквеле. Дают 1 раз в день, с едой или без. Для собак с 12 месяцев и весом от 3 кг. Сроки прививок нужно согласовать с ветеринаром. Производитель — Elanco, США.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="modifications">
+                <div class="modification-row">
+                    <div class="mod-size">4,8 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 15000, '4,8 мг, 90 таблеток')">15000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">6,4 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 16000, '6,4 мг, 90 таблеток')">16000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">8,5 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 17000, '8,5 мг, 90 таблеток')">17000₽</button>
+                    </div>
+                </div>
+                <div class="modification-row">
+                    <div class="mod-size">15 мг</div>
+                    <div class="mod-desc">Таблетки (цена за упаковку 90 таблеток)</div>
+                    <div class="price-button-wrapper">
+                        <button class="price-button" onclick="addToCart('Зенрелия (Zenrelia)', 1, 19000, '15 мг, 90 таблеток')">19000₽</button>
                     </div>
                 </div>
             </div>
@@ -666,8 +753,8 @@ function updateCart() {
         itemElement.style.padding = "5px 0";
 
         itemElement.innerHTML = `
-            <span>${item.name} (${item.quantity} шт.)</span>
-            <span><strong>${item.quantity * item.price} руб.</strong></span>
+            <span>${item.name}${item.modification ? ', ' + item.modification : ''} (${item.quantity}&nbsp;шт.)</span>
+            <span style="white-space: nowrap;"><strong>${item.quantity * item.price} руб.</strong></span>
         `;
 
         cartItemsContainer.appendChild(itemElement);
