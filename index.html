@@ -761,6 +761,42 @@ function updateCart() {
     });
 }
 
+// Передача заказа боту.
+// tg.sendData работает, только если каталог открыт с кнопки клавиатуры — тогда initData пустой.
+// С кнопки под сообщением и с синей кнопки меню подставляем заказ в поле сообщения бота:
+// покупателю остаётся его отправить. Первую строку бот узнаёт по ORDER_PREFIX в bot.py.
+const BOT_USERNAME = 'WellvetRuBot';
+const ORDER_PREFIX = '🛒 Заказ из каталога';
+
+function deliverOrder(orderData) {
+    if (!tg.initData) {
+        tg.sendData(JSON.stringify(orderData));
+        return;
+    }
+    const lines = [ORDER_PREFIX, orderData.text, `Итого: ${orderData.total}₽`];
+    if (orderData.userName) lines.push(`Имя: ${orderData.userName}`);
+    if (orderData.userPhone) lines.push(`Телефон: ${orderData.userPhone}`);
+    tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?text=${encodeURIComponent(lines.join('\n'))}`);
+    setTimeout(() => tg.close(), 300);
+}
+
+// Обработчик кнопки «Отправить заказ» — один на страницу, чтобы заказ не уходил дважды
+// и в него попадало всё, что лежит в корзине в момент нажатия
+tg.MainButton.onClick(() => {
+    if (cart.length > 0) {
+        const orderText = cart.map(item => 
+            `${item.name} (${item.modification || 'Без модификации'}) x${item.quantity} = ${item.price * item.quantity}₽`
+        ).join('\n');
+        deliverOrder({
+            text: orderText,
+            total: cart.reduce((sum, item) => sum + item.quantity * item.price, 0)
+        });
+        cart = [];
+        updateCart();
+    }
+    tg.MainButton.hide();
+});
+
 // Функция отправки заказа боту
 function sendOrderToBot() {
     if (cart.length === 0) {
@@ -769,30 +805,9 @@ function sendOrderToBot() {
     }
 
     try {
-        // Формируем более простую структуру данных
-        const orderText = cart.map(item => 
-            `${item.name} (${item.modification || 'Без модификации'}) x${item.quantity} = ${item.price * item.quantity}₽`
-        ).join('\n');
-
-        const orderData = {
-            text: orderText,
-            total: cart.reduce((sum, item) => sum + item.quantity * item.price, 0)
-        };
-
-        const jsonData = JSON.stringify(orderData);
-        console.log('Отправляем данные в текстовом формате:', jsonData);
-        
-        // Пробуем использовать MainButton для отправки
         tg.MainButton.setText('Отправить заказ');
         tg.MainButton.show();
-        tg.MainButton.onClick(() => {
-            tg.sendData(jsonData);
-            console.log('Данные отправлены через MainButton');
-            cart = [];
-            updateCart();
-            tg.MainButton.hide();
-        });
-        
+
     } catch (error) {
         console.error('Ошибка при отправке заказа:', error);
         alert('Ошибка при отправке заказа');
@@ -859,11 +874,7 @@ document.getElementById('submit-order').addEventListener('click', async () => {
             userPhone: phone
         };
 
-        const jsonData = JSON.stringify(orderData);
-        console.log('Отправляем данные в текстовом формате:', jsonData);
-
-        // Отправка данных через tg.sendData
-        tg.sendData(jsonData);
+        deliverOrder(orderData);
 
         // Очищаем корзину и скрываем форму
         cart = [];
